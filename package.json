@@ -1,0 +1,18 @@
+{
+  "name": "vscode-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vscode-web": "^1.91.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "latest"
+  }
+}
