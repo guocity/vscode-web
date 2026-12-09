@@ -165,10 +165,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      vscode-web:
-        specifier: ^1.91.1
-        version: 1.91.1
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -581,9 +577,6 @@ packages:
       yaml:
         optional: true
 
-  vscode-web@1.91.1:
-    resolution: {integrity: sha512-kzrbnxxmAmBDBLcTXQBM5Ehucdf35MI4pX1DHMPa6SFFg4IVKd18Qn6TrdG+VT4O4fk6nySovNP22GHky3nD8Q==}
-
 snapshots:
 
   '@oxc-project/types@0.161.0': {}
@@ -835,5 +828,3 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
-
-  vscode-web@1.91.1: {}

@@ -1,12 +1,13 @@
 declare global {
-  interface Window {
-    webPackagePaths: Record<string, string>;
-    require: { config: (cfg: Record<string, unknown>) => void };
-    product: Record<string, unknown>;
+  interface GlobalThis {
+    _VSCODE_FILE_ROOT?: string;
   }
 }
 
 const baseUrl = new URL('.', window.location.href).href.replace(/\/$/, '');
+
+// Tell VS Code's ESM workbench where its static `out/` root lives.
+(globalThis as typeof globalThis & { _VSCODE_FILE_ROOT?: string })._VSCODE_FILE_ROOT = `${baseUrl}/out/`;
 
 const loadScript = (src: string) =>
   new Promise<void>((resolve, reject) => {
@@ -14,16 +15,23 @@ const loadScript = (src: string) =>
     script.src = `${baseUrl}/${src}`;
     script.onload = () => resolve();
     script.onerror = reject;
-    document.body.appendChild(script);
+    document.head.appendChild(script);
   });
 
-window.product = {
+// Load built-in English NLS messages before bootstrapping the workbench.
+await loadScript('out/nls.messages.js');
+
+const workbenchModuleUrl = `${baseUrl}/out/vs/workbench/workbench.web.main.internal.js`;
+const { create } = (await import(/* @vite-ignore */ workbenchModuleUrl)) as {
+  create: (domElement: HTMLElement, options: Record<string, unknown>) => unknown;
+};
+
+create(document.body, {
   productConfiguration: {
     nameShort: 'VS Code Web',
     nameLong: 'Visual Studio Code Web',
     applicationName: 'code-web',
     dataFolderName: '.vscode-web',
-    version: '1.91.1',
     extensionsGallery: {
       serviceUrl: 'https://open-vsx.org/vscode/gallery',
       itemUrl: 'https://open-vsx.org/vscode/item',
@@ -33,22 +41,6 @@ window.product = {
   configurationDefaults: {
     'workbench.colorTheme': 'Default Dark Modern',
   },
-};
-
-await loadScript('out/vs/loader.js');
-await loadScript('out/vs/webPackagePaths.js');
-
-for (const [pkg, path] of Object.entries(window.webPackagePaths)) {
-  window.webPackagePaths[pkg] = `${baseUrl}/node_modules/${pkg}/${path}`;
-}
-
-window.require.config({
-  baseUrl: `${baseUrl}/out`,
-  paths: window.webPackagePaths,
 });
-
-await loadScript('out/vs/workbench/workbench.web.main.nls.js');
-await loadScript('out/vs/workbench/workbench.web.main.js');
-await loadScript('out/vs/code/browser/workbench/workbench.js');
 
 export {};

@@ -4,12 +4,10 @@
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "scripts": {
+    "build:vscode": "node scripts/build-vscode.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
-  },
-  "dependencies": {
-    "vscode-web": "^1.91.1"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
