@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
+import { vscodeWebPlugin } from './src/vite';
 
 export default defineConfig({
   base: './',
-  publicDir: 'vscode-web',
+  publicDir: false,
+  plugins: [vscodeWebPlugin({ base: '/' })],
   build: { target: 'esnext' },
 });

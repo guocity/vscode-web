@@ -1,15 +1,62 @@
 {
-  "name": "vscode-web",
-  "private": true,
+  "name": "@guocity/vscode-web",
+  "version": "1.150.0",
+  "description": "Standalone Visual Studio Code Web bundle, TypeScript loader, and Vite plugin synced with upstream microsoft/vscode releases.",
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./vite": {
+      "types": "./lib/vite.d.ts",
+      "import": "./lib/vite.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "vscode-web-assets": "./bin/vscode-web-assets.mjs"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "vscode-web",
+    "README.md"
+  ],
+  "keywords": [
+    "vscode",
+    "vscode-web",
+    "monaco",
+    "ide",
+    "editor",
+    "vite",
+    "web-ide"
+  ],
   "scripts": {
     "build:vscode": "node scripts/build-vscode.mjs",
+    "build:lib": "tsc -p tsconfig.lib.json",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "build": "tsc --noEmit && pnpm build:lib && vite build",
+    "preview": "vite preview",
+    "deploy:npm": "node scripts/deploy-npm.mjs"
+  },
+  "peerDependencies": {
+    "vite": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vite": "latest"
   }

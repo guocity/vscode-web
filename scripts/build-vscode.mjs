@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -84,6 +84,25 @@ const unnecessaryPaths = [
 ];
 for (const relPath of unnecessaryPaths) {
   rmSync(path.join(outDir, relPath), { recursive: true, force: true });
+}
+
+// Rename `vscode-web/node_modules` -> `vscode-web/vendor_modules` so `npm pack`
+// does not strip runtime dependencies (`vscode-oniguruma`, `vscode-textmate`, etc.).
+const runtimeNodeModules = path.join(outDir, 'node_modules');
+const runtimeVendorModules = path.join(outDir, 'vendor_modules');
+if (existsSync(runtimeNodeModules)) {
+  rmSync(runtimeVendorModules, { recursive: true, force: true });
+  renameSync(runtimeNodeModules, runtimeVendorModules);
+}
+
+// Record the built VS Code version and sync `package.json` version with it.
+writeFileSync(path.join(outDir, 'version.json'), JSON.stringify({ vscodeVersion: tag }, null, 2) + '\n');
+const rootPkgPath = path.join(rootDir, 'package.json');
+const rootPkg = JSON.parse(readFileSync(rootPkgPath, 'utf8'));
+if (rootPkg.version !== tag) {
+  rootPkg.version = tag;
+  writeFileSync(rootPkgPath, JSON.stringify(rootPkg, null, 2) + '\n');
+  console.log(`Synced package.json version to ${tag}`);
 }
 
 // Prevent GitHub Pages / Jekyll from ignoring dotfiles or directories.
